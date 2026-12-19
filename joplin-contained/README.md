@@ -21,3 +21,4 @@ List emails with link to reset admin password
 SELECT * FROM emails;
 ```
 
+d
