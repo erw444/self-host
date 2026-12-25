@@ -15,6 +15,8 @@
 #                        (needs certbot + python3-certbot-nginx, and ports 80/443 reachable)
 #   -e, --email EMAIL    Contact email for Let's Encrypt (makes certbot non-interactive)
 #       --no-reload      Write and test the config but do not reload nginx
+#       --route PREFIX URL  Route requests whose path starts with PREFIX to URL
+#                           (repeatable; e.g. --route /blog http://localhost:8000)
 #   -h, --help           Show this help
 
 set -euo pipefail
@@ -25,14 +27,30 @@ DRY_RUN=0
 RELOAD=1
 TLS=0
 EMAIL=""
+ROUTES=()
 
 usage() {
-    sed -n '3,19p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '3,20p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 die() {
     echo "Error: $*" >&2
     exit 1
+}
+
+# Accepts a port (8080), host:port (localhost:8080) or full URL and prints the
+# normalized http(s):// URL used for proxy_pass.
+normalize_upstream() {
+    local up="$1"
+    if [[ "$up" =~ ^[0-9]+$ ]]; then
+        echo "http://localhost:${up}"
+    elif [[ "$up" =~ ^[A-Za-z0-9.-]+:[0-9]+$ ]]; then
+        echo "http://${up}"
+    elif [[ "$up" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?$ ]]; then
+        echo "$up"
+    else
+        die "Invalid upstream: $up"
+    fi
 }
 
 POSITIONAL=()
@@ -44,6 +62,7 @@ while [[ $# -gt 0 ]]; do
         -t|--tls) TLS=1; shift ;;
         -e|--email) [[ $# -ge 2 ]] || die "$1 requires a value"; EMAIL="$2"; shift 2 ;;
         --no-reload) RELOAD=0; shift ;;
+        --route) [[ $# -ge 3 ]] || die "--route requires a prefix and a URL"; ROUTES+=("$2 $3"); shift 3 ;;
         -h|--help) usage; exit 0 ;;
         -*) die "Unknown option: $1" ;;
         *) POSITIONAL+=("$1"); shift ;;
@@ -57,13 +76,7 @@ UPSTREAM="${POSITIONAL[1]}"
 [[ "$SERVER_NAME" =~ ^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$ ]] \
     || die "Invalid server_name: $SERVER_NAME"
 
-if [[ "$UPSTREAM" =~ ^[0-9]+$ ]]; then
-    UPSTREAM="http://localhost:${UPSTREAM}"
-elif [[ "$UPSTREAM" =~ ^[A-Za-z0-9.-]+:[0-9]+$ ]]; then
-    UPSTREAM="http://${UPSTREAM}"
-elif [[ ! "$UPSTREAM" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?$ ]]; then
-    die "Invalid upstream: $UPSTREAM"
-fi
+UPSTREAM="$(normalize_upstream "$UPSTREAM")"
 
 [[ -z "$EMAIL" || "$EMAIL" =~ ^[^@[:space:]]+@[^@[:space:]]+$ ]] || die "Invalid email: $EMAIL"
 if [[ $TLS -eq 1 ]]; then
@@ -78,9 +91,28 @@ if [[ -n "$EMAIL" ]]; then
     CERTBOT_CMD+=(--non-interactive --agree-tos -m "$EMAIL")
 fi
 
+# Build the location blocks for --route PREFIX URL pairs. Nginx picks the
+# longest matching prefix, so these win over the catch-all "location /".
+ROUTE_CONFIG=""
+for route in "${ROUTES[@]}"; do
+    prefix="${route%% *}"
+    target="${route#* }"
+    [[ "$prefix" == /* ]] || die "Route prefix must start with /: $prefix"
+    [[ "$prefix" != "/" ]] || die "Route prefix cannot be / (that is the default upstream)"
+    target="$(normalize_upstream "$target")"
+    ROUTE_CONFIG+="
+    location ${prefix} {
+        proxy_pass ${target};
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }"
+done
+
 CONFIG="server {
     listen 80;
-    server_name ${SERVER_NAME};
+    server_name ${SERVER_NAME};${ROUTE_CONFIG}
 
     location / {
         proxy_pass ${UPSTREAM};

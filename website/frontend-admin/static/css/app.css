@@ -1,0 +1,30 @@
+/* Tentomon easter egg: he drifts slowly across the screen and occasionally
+   teleports, all behind a glitchy background */
+#tentomon {
+  position: fixed;
+  z-index: 2000;
+  pointer-events: none;
+  /* Glitchy background: flickering neon scanline blocks behind him.
+     Position/movement is driven from tentomon.js, not CSS transitions. */
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 255, 70, 0.35) 0px, rgba(0, 255, 70, 0.35) 2px,
+    rgba(0, 0, 0, 0.35) 2px, rgba(0, 0, 0, 0.35) 4px,
+    rgba(255, 0, 200, 0.25) 4px, rgba(255, 0, 200, 0.25) 6px,
+    rgba(0, 0, 0, 0.35) 6px, rgba(0, 0, 0, 0.35) 8px
+  );
+  animation: tentomon-glitch-bg 0.3s steps(2, jump-none) infinite;
+}
+
+#tentomon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+@keyframes tentomon-glitch-bg {
+  0%   { background-position: 0 0; }
+  50%  { background-position: -6px 3px; }
+  100% { background-position: 5px -4px; }
+}

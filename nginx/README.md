@@ -10,6 +10,7 @@ nginx runs on the host (not in a container) and reverse-proxies each domain to a
 nginx/add-site.sh blog.erw444.com 8080        # upstream: port, host:port, or full URL
 nginx/add-site.sh -n blog.erw444.com 8080     # dry run: print the config only
 nginx/add-site.sh --tls -e you@example.com blog.erw444.com 8080   # also enable HTTPS
+nginx/add-site.sh blog.erw444.com 8080 --route /blog http://localhost:8000   # path-based routing
 ```
 
 | Option | Description |
@@ -20,6 +21,7 @@ nginx/add-site.sh --tls -e you@example.com blog.erw444.com 8080   # also enable 
 | `-t, --tls` | Get a Let's Encrypt certificate with certbot and redirect HTTP to HTTPS |
 | `-e, --email EMAIL` | Let's Encrypt contact email (makes certbot non-interactive) |
 | `--no-reload` | Write and test the config without reloading nginx (not allowed with `--tls`) |
+| `--route PREFIX URL` | Route requests whose path starts with `PREFIX` to `URL` (repeatable; route blocks are placed before the catch-all `location /`) |
 
 If `nginx -t` fails, the script restores the previous config (or removes the new one). It uses `sudo` when the config directory is not writable.
 
