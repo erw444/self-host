@@ -1,6 +1,6 @@
 # nginx
 
-nginx runs on the host (not in a container) and reverse-proxies each domain to a service from the top-level [docker-compose.yml](../docker-compose.yml). Site configs live in `/etc/nginx/conf.d/<domain>.conf`, which the main `nginx.conf` includes.
+nginx runs on the host (not in a container) and reverse-proxies each domain to a service from the top-level [docker-compose.yml](../docker-compose.yml) or from the [self-host-blog](https://github.com/erw444/self-host-blog) repo. Site configs live in `/etc/nginx/conf.d/<domain>.conf`, which the main `nginx.conf` includes.
 
 ## Add a site
 

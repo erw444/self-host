@@ -1,5 +1,2 @@
-/website/frontend/static/node_modules
-
-/website/frontend-admin/static/node_modules
-/website/frontend-admin/node_modules
-/website/backend/backend
+# Separate repo, checked out here for convenience
+/self-host-blog/

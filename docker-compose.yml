@@ -11,13 +11,10 @@ networks:
     driver: bridge
   joplin-net:
     driver: bridge
-  website-net:
-    driver: bridge
 
 volumes:
   joplin_db_data:
   joplin_data:
-  website_db_data:
 
 services:
   # --- authelia ---------------------------------------------------------
@@ -84,57 +81,6 @@ services:
     restart: unless-stopped
     networks:
       - joplin-net
-
-  # --- website -------------------------------------------------------------
-  website-db:
-    container_name: 'website-db'
-    image: docker.io/postgres:16-alpine
-    environment:
-      - POSTGRES_DB=blogdb
-      - POSTGRES_USER=website
-      - POSTGRES_PASSWORD=blogsAreCool#3
-    volumes:
-      - website_db_data:/var/lib/postgresql/data
-    networks:
-      - website-net
-
-  backend:
-    container_name: 'website-backend'
-    build: ./website/backend
-    # No published port: the backend has no authentication of its own, so only
-    # the frontends on website-net may reach it.
-    networks:
-      - website-net
-    depends_on:
-      - website-db
-    environment:
-      - DATABASE_URL=postgresql://website:blogsAreCool%233@website-db:5432/blogdb?sslmode=disable
-
-  frontend:
-    container_name: 'website-frontend'
-    build: ./website/frontend
-    ports:
-      - "127.0.0.1:8080:8080"
-    depends_on:
-      - backend
-    networks:
-      - website-net
-    environment:
-      - BACKEND_URL=http://backend:8000
-
-  frontend-admin:
-    container_name: 'website-frontend-admin'
-    build: ./website/frontend-admin
-    # Localhost only, so the admin site is reachable solely through nginx,
-    # which enforces the Authelia login.
-    ports:
-      - "127.0.0.1:8081:8081"
-    depends_on:
-      - backend
-    networks:
-      - website-net
-    environment:
-      - BACKEND_URL=http://backend:8000
 
   # --- countdown -------------------------------------------------------------
   countdown:
