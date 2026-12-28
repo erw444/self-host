@@ -5,6 +5,6 @@
       <span ng-if="$ctrl.localBlogEntry.series">Series: {{$ctrl.localBlogEntry.series}}</span>
       <span ng-if="$ctrl.localBlogEntry.tags && $ctrl.localBlogEntry.tags.length">Tags: <span ng-repeat="tag in $ctrl.localBlogEntry.tags">{{tag}} </span></span>
     </p>
-    <p>{{$ctrl.localBlogEntry.body}}</p>
+    <p ng-bind-html="$ctrl.localBlogEntry.bodyHtml"></p>
   </div>
 </div><!-- /.blog-main -->

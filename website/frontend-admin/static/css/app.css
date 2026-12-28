@@ -28,3 +28,12 @@
   50%  { background-position: -6px 3px; }
   100% { background-position: 5px -4px; }
 }
+/* Tag dropdown on the new/edit blog form */
+.tag-selected { margin-bottom: 6px; }
+.tag-badge { margin-right: 4px; font-weight: normal; }
+.tag-badge a { color: inherit; text-decoration: none; }
+.tag-dropdown-menu { width: 100%; max-height: 220px; overflow-y: auto; }
+.tag-dropdown-menu li > a { cursor: pointer; }
+.tag-option-selected { background-color: #e9ecef; font-weight: bold; }
+.tag-dropdown-empty { padding: 4px 12px; color: #6c757d; }
+.tag-add-row { margin-top: 6px; }
