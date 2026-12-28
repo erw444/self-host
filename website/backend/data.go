@@ -13,10 +13,10 @@ import (
 )
 
 type BlogDTO struct {
-	Title      string   `json:"blogTitle"`
-	Body       string   `json:"blogBody"`
-	Tags       []string `json:"blogTags"`
-	Series     string   `json:"blogSeries"`
+	Title  string   `json:"blogTitle"`
+	Body   string   `json:"blogBody"`
+	Tags   []string `json:"blogTags"`
+	Series string   `json:"blogSeries"`
 }
 
 func BlogHandler(w http.ResponseWriter, r *http.Request) {
@@ -45,12 +45,16 @@ func BlogHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 // blogByIDHandler handles requests to /blog/{id}, e.g. PUT /blog/3 to update
-// an existing blog in place.
+// an existing blog in place, or DELETE /blog/3 to remove it.
 func blogByIDHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	id, err := strconv.ParseInt(strings.TrimPrefix(r.URL.Path, "/blog/"), 10, 64)
 	if err != nil || id <= 0 {
 		http.Error(w, "Invalid blog id", http.StatusBadRequest)
+		return
+	}
+	if r.Method == http.MethodDelete {
+		deleteBlog(id, w)
 		return
 	}
 	var blogDTO BlogDTO
@@ -159,6 +163,27 @@ func updateBlog(dto BlogDTO, id int64, w http.ResponseWriter) error {
 	affected, err := res.RowsAffected()
 	if err != nil {
 		http.Error(w, "Failed to update blog: "+err.Error(), http.StatusInternalServerError)
+		return err
+	}
+	if affected == 0 {
+		http.Error(w, "Blog not found", http.StatusNotFound)
+		return fmt.Errorf("blog %d not found", id)
+	}
+	w.WriteHeader(http.StatusOK)
+	return nil
+}
+
+// deleteBlog removes the blog with the given id. Returns 404 when no row
+// matches, mirroring updateBlog.
+func deleteBlog(id int64, w http.ResponseWriter) error {
+	res, err := db.Exec("DELETE FROM data WHERE id = $1", id)
+	if err != nil {
+		http.Error(w, "Failed to delete blog: "+err.Error(), http.StatusInternalServerError)
+		return err
+	}
+	affected, err := res.RowsAffected()
+	if err != nil {
+		http.Error(w, "Failed to delete blog: "+err.Error(), http.StatusInternalServerError)
 		return err
 	}
 	if affected == 0 {

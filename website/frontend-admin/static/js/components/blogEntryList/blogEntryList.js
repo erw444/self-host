@@ -15,7 +15,8 @@
 		templateUrl: 'js/components/blogEntryList/blogEntryList.html',
 		controller: BlogEntryListController,
 		bindings: {
-			blogEntries: '<'
+			blogEntries: '<',
+			onDelete: '&'
 		}
 	});
 })();

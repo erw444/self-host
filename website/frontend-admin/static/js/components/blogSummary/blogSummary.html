@@ -2,6 +2,7 @@
   <div class="blog-post">
     <h2 class="blog-post-title">{{$ctrl.localBlogEntry.title}}
       <a class="btn btn-sm btn-outline-secondary blog-edit-btn" ui-sref="root.editEntry({id: $ctrl.localBlogEntry.id})" title="Edit this blog">Edit</a>
+      <button type="button" class="btn btn-sm btn-outline-danger blog-delete-btn" ng-click="$ctrl.onDelete({id: $ctrl.localBlogEntry.id})" title="Delete this blog">Delete</button>
     </h2>
     <p class="blog-post-meta" ng-if="$ctrl.localBlogEntry.series || ($ctrl.localBlogEntry.tags && $ctrl.localBlogEntry.tags.length)">
       <span ng-if="$ctrl.localBlogEntry.series">Series: {{$ctrl.localBlogEntry.series}}</span>

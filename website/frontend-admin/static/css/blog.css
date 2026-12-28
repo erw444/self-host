@@ -112,9 +112,14 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /*
- * Edit button on the welcome screen
+ * Edit / delete buttons on the welcome screen
  */
 .blog-edit-btn {
+  margin-left: .5rem;
+  vertical-align: middle;
+}
+
+.blog-delete-btn {
   margin-left: .5rem;
   vertical-align: middle;
 }

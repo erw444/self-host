@@ -19,7 +19,8 @@
 		templateUrl: 'js/components/blogSummary/blogSummary.html',
 		controller: BlogSummaryController,
 		bindings: {
-			blogEntry: '<'
+			blogEntry: '<',
+			onDelete: '&'
 		}
 	});
 })();

@@ -27,7 +27,7 @@ func healthHandler(w http.ResponseWriter, r *http.Request) {
 func corsMiddleware(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusOK)
@@ -104,7 +104,7 @@ func main() {
 	http.HandleFunc("/hello", corsMiddleware(methodMiddleware(http.HandlerFunc(helloHandler), http.MethodGet)))
 	http.HandleFunc("/health", corsMiddleware(methodMiddleware(http.HandlerFunc(healthHandler), http.MethodGet)))
 	http.HandleFunc("/blog", corsMiddleware(methodMiddleware(http.HandlerFunc(BlogHandler), http.MethodGet, http.MethodPost, http.MethodPut)))
-	http.HandleFunc("/blog/", corsMiddleware(methodMiddleware(http.HandlerFunc(blogByIDHandler), http.MethodPut)))
+	http.HandleFunc("/blog/", corsMiddleware(methodMiddleware(http.HandlerFunc(blogByIDHandler), http.MethodPut, http.MethodDelete)))
 	log.Println("Listening on :8000...")
 	http.ListenAndServe(":8000", nil)
 }

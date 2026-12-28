@@ -22,6 +22,6 @@
     </div>
   </div>
   <form>
-    <blog-entry-list blog-entries="$ctrl.blogEntries"></blog-entry-list>
+    <blog-entry-list blog-entries="$ctrl.blogEntries" on-delete="$ctrl.deleteEntry(id)"></blog-entry-list>
   </form>
 </div>

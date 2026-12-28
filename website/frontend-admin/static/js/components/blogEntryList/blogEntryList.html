@@ -1,5 +1,5 @@
 <div ng-repeat="blogEntry in $ctrl.localBlogList track by $index">
   <div class="row">
-    <blog-summary blog-entry="blogEntry"></blog-summary>
+    <blog-summary blog-entry="blogEntry" on-delete="$ctrl.onDelete({id: blogEntry.id})"></blog-summary>
   </div>
 </div>

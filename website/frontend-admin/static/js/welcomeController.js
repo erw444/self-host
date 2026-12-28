@@ -1,7 +1,7 @@
 (function(){
   'use strict';
   
-  let WelcomeController = function($scope, Blogs){
+  let WelcomeController = function($scope, Blogs, $ngConfirm){
     var ctrl = this;
     ctrl.allBlogEntries = [];
     ctrl.blogEntries = [];
@@ -19,6 +19,44 @@
     ctrl.toggleSeriesFilter = function(series){
       ctrl.activeSeries = (ctrl.activeSeries === series) ? null : series;
       applyFilter();
+    };
+
+    ctrl.deleteEntry = function(id){
+      $ngConfirm({
+        title: 'Delete blog',
+        content: 'Are you sure you want to delete this blog? This cannot be undone.',
+        buttons: {
+          ok: {
+            text: 'Delete',
+            btnClass: 'btn-danger',
+            action: function(){
+              Blogs.remove({id: id}).$promise.then(function(){
+                ctrl.allBlogEntries = ctrl.allBlogEntries.filter(function(entry){
+                  return entry.id !== id;
+                });
+                ctrl.availableTags = collectTags(ctrl.allBlogEntries);
+                ctrl.availableSeries = collectSeries(ctrl.allBlogEntries);
+                // Drop stale filters if the deleted blog was the last holder
+                // of the active tag/series.
+                if (ctrl.activeTag && ctrl.availableTags.indexOf(ctrl.activeTag) === -1) {
+                  ctrl.activeTag = null;
+                }
+                if (ctrl.activeSeries && ctrl.availableSeries.indexOf(ctrl.activeSeries) === -1) {
+                  ctrl.activeSeries = null;
+                }
+                applyFilter();
+              }, function(){
+                $ngConfirm('Blog could not be deleted.');
+              });
+            }
+          },
+          cancel: {
+            text: 'Cancel',
+            btnClass: 'btn-secondary',
+            action: function(){}
+          }
+        }
+      });
     };
     
     function getBlogs() {
@@ -71,6 +109,6 @@
     }
   }
   
-  WelcomeController.$inject = ['$scope', 'Blogs'];
-  angular.module('app').controller('WelcomeController', ['$scope', 'Blogs', WelcomeController]);
+  WelcomeController.$inject = ['$scope', 'Blogs', '$ngConfirm'];
+  angular.module('app').controller('WelcomeController', ['$scope', 'Blogs', '$ngConfirm', WelcomeController]);
 })();
