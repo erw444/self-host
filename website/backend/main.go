@@ -57,8 +57,12 @@ func initDB() error {
 		id SERIAL PRIMARY KEY,
 		title VARCHAR(255) NOT NULL,
 		body TEXT NOT NULL,
+		tags TEXT[] NOT NULL DEFAULT '{}',
+		series VARCHAR(255) NOT NULL DEFAULT '',
 		created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 	);
+	ALTER TABLE data ADD COLUMN IF NOT EXISTS tags TEXT[] NOT NULL DEFAULT '{}';
+	ALTER TABLE data ADD COLUMN IF NOT EXISTS series VARCHAR(255) NOT NULL DEFAULT '';
 	`
 	_, err := db.Exec(schema)
 	return err
@@ -100,6 +104,7 @@ func main() {
 	http.HandleFunc("/hello", corsMiddleware(methodMiddleware(http.HandlerFunc(helloHandler), http.MethodGet)))
 	http.HandleFunc("/health", corsMiddleware(methodMiddleware(http.HandlerFunc(healthHandler), http.MethodGet)))
 	http.HandleFunc("/blog", corsMiddleware(methodMiddleware(http.HandlerFunc(BlogHandler), http.MethodGet, http.MethodPost, http.MethodPut)))
+	http.HandleFunc("/blog/", corsMiddleware(methodMiddleware(http.HandlerFunc(blogByIDHandler), http.MethodPut)))
 	log.Println("Listening on :8000...")
 	http.ListenAndServe(":8000", nil)
 }

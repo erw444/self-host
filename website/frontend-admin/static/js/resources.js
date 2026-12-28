@@ -4,7 +4,8 @@
   .factory('Blogs', ['$resource', function($resource) {
     return $resource('/blog', {}, {
       query: {method: 'GET', url: '/blog', isArray: true},
-      save: {method: 'PUT', url: '/blog'}
+      save: {method: 'PUT', url: '/blog'},
+      update: {method: 'PUT', url: '/blog/:id'}
     });
   }]);
 })();

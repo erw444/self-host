@@ -1,4 +1,26 @@
 <div class="container">
+  <div class="row tag-filter-row" ng-if="$ctrl.availableTags.length">
+    <div class="col">
+      <span class="tag-filter-label">Filter by tag:</span>
+      <button type="button" class="btn btn-sm tag-filter-btn"
+              ng-class="$ctrl.activeTag ? 'btn-outline-secondary' : 'btn-primary'"
+              ng-click="$ctrl.toggleTagFilter(null)">All</button>
+      <button type="button" class="btn btn-sm tag-filter-btn" ng-repeat="tag in $ctrl.availableTags track by $index"
+              ng-class="$ctrl.activeTag === tag ? 'btn-primary' : 'btn-outline-secondary'"
+              ng-click="$ctrl.toggleTagFilter(tag)">{{tag}}</button>
+    </div>
+  </div>
+  <div class="row tag-filter-row" ng-if="$ctrl.availableSeries.length">
+    <div class="col">
+      <span class="tag-filter-label">Filter by series:</span>
+      <button type="button" class="btn btn-sm tag-filter-btn"
+              ng-class="$ctrl.activeSeries ? 'btn-outline-secondary' : 'btn-primary'"
+              ng-click="$ctrl.toggleSeriesFilter(null)">All</button>
+      <button type="button" class="btn btn-sm tag-filter-btn" ng-repeat="series in $ctrl.availableSeries track by $index"
+              ng-class="$ctrl.activeSeries === series ? 'btn-primary' : 'btn-outline-secondary'"
+              ng-click="$ctrl.toggleSeriesFilter(series)">{{series}}</button>
+    </div>
+  </div>
   <form>
     <blog-entry-list blog-entries="$ctrl.blogEntries"></blog-entry-list>
   </form>

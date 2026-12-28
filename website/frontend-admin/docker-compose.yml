@@ -1,5 +1,10 @@
 services:
   web:
-    build: .
+    build:
+      context: .
+      args:
+        # Set MINIFY=1 (env or .env) for a production build with
+        # minified JS/HTML/CSS. Defaults to 0 for readable dev sources.
+        MINIFY: ${MINIFY:-0}
     ports:
       - "8081:8081"

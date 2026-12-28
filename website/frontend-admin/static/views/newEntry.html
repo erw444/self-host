@@ -9,15 +9,30 @@
         </div>
       </div>
     </div>
+    <div class="row">
+      <div class="col-xs-8">
+        <div class="form-group">
+          <label for="series">Series: <small class="form-text text-muted">(topic or story this entry belongs to)</small></label>
+          <input class="form-control" name="series" type="text" ng-model="model.blogSeries">
+        </div>
+      </div>
+    </div>
     <div class="form-group">
       <label for="body">Body:</label>
       <input name="body" type="hidden" class="form-control">
       	<div id="editor-container"class="form-control" ng-model="model.blogBody"></div>
     </div>
     <div class="row">
-      <button class="btn btn-primary" type="submit">Add Blog</button>
+      <div class="col-xs-8">
+        <div class="form-group">
+          <label for="tags">Tags: <small class="form-text text-muted">(comma-separated list of topics)</small></label>
+          <input class="form-control" name="tags" type="text" ng-model="model.blogTags" ng-list=",">
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary" type="submit">{{editMode ? 'Update Blog' : 'Add Blog'}}</button>
     </div>
   </form>
 </div>
 </main>
-

@@ -21,13 +21,20 @@
 			templateUrl: 'views/newEntry.html'
 		}
 
+		var editEntryState = {
+			name: 'root.editEntry',
+			url: 'newEntry/edit/:id',
+			templateUrl: 'views/newEntry.html'
+		}
+
 		$urlRouterProvider.otherwise("/welcome");
 		$stateProvider.state(rootState);
 		$stateProvider.state(welcomeState);
 		$stateProvider.state(newEntryState);
+		$stateProvider.state(editEntryState);
 	};
 
 	angular.module('app', ['ui.router', 'ngResource', 'cp.ngConfirm'])
-	.config(stateRouter)
+	.config(['$stateProvider', '$urlRouterProvider', stateRouter])
 	.run();
 })();

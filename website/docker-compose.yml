@@ -11,7 +11,12 @@ services:
       - BACKEND_URL=http://backend:8000
 
   frontend-admin:
-    build: ./frontend-admin
+    build:
+      context: ./frontend-admin
+      args:
+        # Set MINIFY=1 (env or .env) for a production build with
+        # minified JS/HTML/CSS. Defaults to 0 for readable dev sources.
+        MINIFY: ${MINIFY:-0}
     ports:
       - "8081:8081"
     depends_on:
