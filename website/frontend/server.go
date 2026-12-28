@@ -20,9 +20,17 @@ func main() {
 			log.Fatalf("invalid BACKEND_URL %q: %v", backend, err)
 		}
 		proxy := httputil.NewSingleHostReverseProxy(target)
-		mux.Handle("/blog", proxy)
-		mux.Handle("/blog/", proxy)
-		log.Printf("Proxying /blog to %s", backend)
+		// This site is unauthenticated and the backend trusts every caller, so
+		// only reads of the blog list may be forwarded.
+		mux.HandleFunc("/blog", func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodGet {
+				w.Header().Set("Allow", http.MethodGet)
+				http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+				return
+			}
+			proxy.ServeHTTP(w, r)
+		})
+		log.Printf("Proxying GET /blog to %s", backend)
 	}
 
 	// Never let browsers or CDNs keep stale copies of the app code: force

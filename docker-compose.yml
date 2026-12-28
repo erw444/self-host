@@ -101,8 +101,8 @@ services:
   backend:
     container_name: 'website-backend'
     build: ./website/backend
-    ports:
-      - "8000:8000"
+    # No published port: the backend has no authentication of its own, so only
+    # the frontends on website-net may reach it.
     networks:
       - website-net
     depends_on:
@@ -114,7 +114,7 @@ services:
     container_name: 'website-frontend'
     build: ./website/frontend
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       - backend
     networks:
@@ -125,8 +125,10 @@ services:
   frontend-admin:
     container_name: 'website-frontend-admin'
     build: ./website/frontend-admin
+    # Localhost only, so the admin site is reachable solely through nginx,
+    # which enforces the Authelia login.
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081"
     depends_on:
       - backend
     networks:
@@ -143,7 +145,7 @@ services:
     restart: unless-stopped
 
   # --- dragonsweeper -----------------------------------------------------------
-  # Host port 8000 is already used by the website backend, so this uses 8083.
+  # Uses 8083 here rather than the 8000 of its standalone compose file.
   dragonsweeper:
     container_name: 'dragonsweeper'
     build: ./dragonsweeper_1.1.18

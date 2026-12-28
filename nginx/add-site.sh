@@ -16,12 +16,16 @@
 #   -e, --email EMAIL    Contact email for Let's Encrypt (makes certbot non-interactive)
 #       --no-reload      Write and test the config but do not reload nginx
 #       --route PREFIX URL  Route requests whose path starts with PREFIX to URL
-#                           (repeatable; e.g. --route /blog http://localhost:8000)
+#                           (repeatable; e.g. --route /api http://localhost:3000)
+#       --auth           Require an Authelia login for every request to the site
+#                        (Authelia on localhost:9091; needs HTTPS, so use --tls)
 #   -h, --help           Show this help
 
 set -euo pipefail
 
 CONF_DIR="/etc/nginx/conf.d"
+AUTHELIA_AUTHZ_URL="http://127.0.0.1:9091/api/authz/auth-request"
+AUTH=0
 FORCE=0
 DRY_RUN=0
 RELOAD=1
@@ -30,7 +34,7 @@ EMAIL=""
 ROUTES=()
 
 usage() {
-    sed -n '3,20p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '3,22p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 die() {
@@ -62,6 +66,7 @@ while [[ $# -gt 0 ]]; do
         -t|--tls) TLS=1; shift ;;
         -e|--email) [[ $# -ge 2 ]] || die "$1 requires a value"; EMAIL="$2"; shift 2 ;;
         --no-reload) RELOAD=0; shift ;;
+        --auth) AUTH=1; shift ;;
         --route) [[ $# -ge 3 ]] || die "--route requires a prefix and a URL"; ROUTES+=("$2 $3"); shift 3 ;;
         -h|--help) usage; exit 0 ;;
         -*) die "Unknown option: $1" ;;
@@ -110,9 +115,31 @@ for route in "${ROUTES[@]}"; do
     }"
 done
 
+# auth_request sits at server level so it also covers every --route location.
+AUTH_CONFIG=""
+if [[ $AUTH -eq 1 ]]; then
+    AUTH_CONFIG="
+
+    location /internal/authelia/authz {
+        internal;
+        proxy_pass ${AUTHELIA_AUTHZ_URL};
+        proxy_set_header X-Original-Method \$request_method;
+        proxy_set_header X-Original-URL \$scheme://\$host\$request_uri;
+        proxy_set_header X-Forwarded-For \$remote_addr;
+        proxy_set_header Content-Length \"\";
+        proxy_set_header Connection \"\";
+        proxy_pass_request_body off;
+        proxy_http_version 1.1;
+    }
+
+    auth_request /internal/authelia/authz;
+    auth_request_set \$redirection_url \$upstream_http_location;
+    error_page 401 =302 \$redirection_url;"
+fi
+
 CONFIG="server {
     listen 80;
-    server_name ${SERVER_NAME};${ROUTE_CONFIG}
+    server_name ${SERVER_NAME};${AUTH_CONFIG}${ROUTE_CONFIG}
 
     location / {
         proxy_pass ${UPSTREAM};

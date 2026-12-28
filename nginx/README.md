@@ -10,7 +10,8 @@ nginx runs on the host (not in a container) and reverse-proxies each domain to a
 nginx/add-site.sh blog.erw444.com 8080        # upstream: port, host:port, or full URL
 nginx/add-site.sh -n blog.erw444.com 8080     # dry run: print the config only
 nginx/add-site.sh --tls -e you@example.com blog.erw444.com 8080   # also enable HTTPS
-nginx/add-site.sh blog.erw444.com 8080 --route /blog http://localhost:8000   # path-based routing
+nginx/add-site.sh example.erw444.com 8080 --route /api http://localhost:3000   # path-based routing
+nginx/add-site.sh --auth --tls blogadmin.erw444.com 8081   # require an Authelia login
 ```
 
 | Option | Description |
@@ -22,6 +23,7 @@ nginx/add-site.sh blog.erw444.com 8080 --route /blog http://localhost:8000   # p
 | `-e, --email EMAIL` | Let's Encrypt contact email (makes certbot non-interactive) |
 | `--no-reload` | Write and test the config without reloading nginx (not allowed with `--tls`) |
 | `--route PREFIX URL` | Route requests whose path starts with `PREFIX` to `URL` (repeatable; route blocks are placed before the catch-all `location /`) |
+| `--auth` | Require an Authelia login for every request, including `--route` paths |
 
 If `nginx -t` fails, the script restores the previous config (or removes the new one). It uses `sudo` when the config directory is not writable.
 
@@ -29,6 +31,19 @@ After adding a site:
 
 - Add a DNS record for the domain (see [ddns/](../ddns)).
 - Add an `access_control` rule in [authelia/authelia/configuration.yml](../authelia/authelia/configuration.yml) if needed.
+
+### Authelia protection
+
+An `access_control` rule alone protects nothing: nginx only asks Authelia about sites created with `--auth`. Authelia must be listening on `localhost:9091` and the portal (`auth.erw444.com`) needs its own site **without** `--auth`. Authelia rejects plain HTTP, so an `--auth` site returns errors until HTTPS is enabled.
+
+To add protection to an existing site, re-create it with `-f`. This overwrites the file, including certbot's HTTPS settings and any hand edits, so pass `--tls` again and repeat any `--route` options:
+
+```bash
+nginx/add-site.sh -f --auth --tls blogadmin.erw444.com 8081
+curl -sI https://blogadmin.erw444.com   # expect 302 to https://auth.erw444.com
+```
+
+Do not route a public domain to the blog backend (port 8000): it has no authentication.
 
 ### TLS prerequisites
 
