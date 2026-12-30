@@ -18,7 +18,7 @@ Podman users can substitute `podman compose`.
 | Service | Project | Host port | Function |
 |---------|---------|-----------|----------|
 | `authelia` | [authelia/](./authelia) | 9091 | Authentication and authorization portal (SSO / 2FA). Config and users live in `authelia/authelia/`. |
-| `redis` | [authelia/](./authelia) | – | Session storage for Authelia. Data persisted in `authelia/redis/`. |
+| `redis` | [authelia/](./authelia) | – | Session storage for Authelia. Data persisted in the `redis_data` volume. |
 | `joplin-db` | [joplin-contained/](./joplin-contained) | – | PostgreSQL 13 database for Joplin Server. |
 | `joplin` | [joplin-contained/](./joplin-contained) | 22300 | Joplin Server, which syncs notes between Joplin clients (`https://notes.erw444.com`). |
 | `countdown` | [countdown/](./countdown) | 8082 | React/Vite event countdown page, built and served by nginx. |

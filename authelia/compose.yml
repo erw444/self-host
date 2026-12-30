@@ -3,6 +3,9 @@ networks:
   net:
     driver: 'bridge'
 
+volumes:
+  redis_data:
+
 services:
   authelia:
     image: 'docker.io/authelia/authelia'
@@ -21,7 +24,7 @@ services:
     image: 'docker.io/redis:alpine'
     container_name: 'redis-authelia'
     volumes:
-      - './redis:/data'
+      - 'redis_data:/data'
     restart: 'unless-stopped'
     environment:
       TZ: 'America/Chicago'
